@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advanced Cyber Threats - Cyber Security Game</title>
+<style>
+:root{--navy:#14213d;--blue:#2563eb;--cyan:#67e8f9;--cream:#f8fafc;--ink:#172033;--green:#15803d;--red:#b91c1c;--gold:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f1f5f9;color:var(--ink);line-height:1.8}
+header{position:relative;overflow:hidden;background:linear-gradient(135deg,#071329,#123b79 55%,#172554);color:white;padding:28px 16px 22px;text-align:center}
+header .symbol{font-size:42px;display:inline-block;animation:floatSoft 3s ease-in-out infinite}
+h1{margin:4px 0;font-size:clamp(25px,5vw,38px)}
+header p{margin:6px auto;max-width:720px}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+.topline{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.points{background:#fff;border:2px solid #bfdbfe;border-radius:999px;padding:6px 14px;font-weight:bold;color:#1d4ed8;animation:glowPulse 3s ease-in-out infinite}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+nav button{flex:1 1 110px;background:#2563eb;color:white;font-weight:bold;border:0;border-radius:12px;padding:12px 14px;cursor:pointer;transition:.2s;font-size:0.9rem}
+nav button:hover{background:#1d4ed8;transform:translateY(-2px);box-shadow:0 4px 12px rgba(37,99,235,0.3)}
+nav button.active-nav{background:#071329;box-shadow:0 0 0 2px #67e8f9}
+.panel{display:none;background:white;border:1px solid #e2e8f0;border-radius:20px;padding:24px;margin:14px 0;box-shadow:0 5px 20px #0f172a0c}
+.panel.active{display:block;animation:enterUp .4s ease both}
+h2{margin-top:0;color:#1d4ed8}
+h3{color:#1e3a8a}
+.lead{font-size:1.06rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{background:#f8fafc;border:1px solid #dbeafe;border-radius:16px;padding:16px;transition:.22s}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 25px #1d4ed81a;border-color:#93c5fd}
+.emoji{font-size:32px;margin-bottom:8px}
+.note{background:#eff6ff;border-left:5px solid #3b82f6;padding:12px 14px;border-radius:10px;margin:12px 0}
+.question{padding:16px;background:#fff;border:1px solid #cbd5e1;border-radius:14px;margin-bottom:14px;transition:.2s}
+.question:hover{border-color:#3b82f6}
+.answers{display:grid;gap:8px;margin-top:12px}
+.answer{background:#f8fafc;color:#172033;border:1px solid #cbd5e1;text-align:left;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600;transition:.15s}
+.answer:hover:not(:disabled){background:#e2e8f0;border-color:#94a3b8}
+.answer.correct{background:#dcfce7 !important;border-color:#22c55e !important;color:#15803d !important}
+.answer.wrong{background:#fee2e2 !important;border-color:#ef4444 !important;color:#b91c1c !important}
+.answer:disabled{cursor:default}
+.feedback{font-weight:bold;margin-top:10px;padding:8px 12px;border-radius:8px;display:none}
+.feedback.show{display:block}
+.feedback.correct-fb{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
+.feedback.wrong-fb{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.small{font-size:.9rem;color:#64748b}
+.progress{height:12px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress span{display:block;height:100%;width:0;background:#22c55e;transition:width .3s}
+button.action-btn{background:#2563eb;color:white;border:0;border-radius:10px;padding:10px 18px;font-weight:bold;cursor:pointer;margin-top:10px}
+button.action-btn:hover{background:#1d4ed8}
+.game-container{background:linear-gradient(135deg,#f0fdf4,#eff6ff);border:2px solid #3b82f6;border-radius:16px;padding:20px;margin-top:15px;text-align:center}
+.game-options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.game-option-btn{background:#1e40af;color:white;border:0;padding:14px;border-radius:10px;font-weight:bold;cursor:pointer;transition:.2s;font-size:1rem}
+.game-option-btn:hover:not(:disabled){background:#1d4ed8;transform:scale(1.02)}
+.game-score-board{font-size:1.2rem;font-weight:bold;color:#15803d;margin-bottom:10px}
+.game-final-card{background:#fff;border:3px solid #22c55e;border-radius:16px;padding:25px;text-align:center;display:none}
+.tech-orbit{position:relative;width:min(340px,90vw);height:100px;margin:8px auto 4px;display:flex;align-items:center;justify-content:center}
+.orbit-ring{position:absolute;border:1px solid #67e8f988;border-radius:50%;width:190px;height:70px;pointer-events:none}
+.ring-one{transform:rotate(-18deg);animation:ringSpin 8s linear infinite}
+.ring-two{width:245px;height:88px;transform:rotate(24deg);border-style:dashed;animation:ringSpin 13s linear infinite reverse}
+.tech-icon{position:absolute;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#0f2a51dd;border:1px solid #7dd3fc;color:#ecfeff;font-size:20px}
+.i1{top:2px;left:calc(50% - 20px)}.i2{top:24px;left:calc(50% - 130px)}.i3{top:24px;right:calc(50% - 130px)}.i4{bottom:0;left:calc(50% - 90px)}.i5{bottom:0;right:calc(50% - 90px)}
+.site-footer{margin-top:34px;padding:26px 16px 16px;text-align:center;color:#e0f2fe;background:linear-gradient(135deg,#071329,#102f5d 60%,#0b172c);border-top:2px solid #22d3ee}
+.site-footer h3{color:#a5f3fc;margin:4px 0 8px}
+.student-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;max-width:900px;margin:16px auto;padding:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:16px;text-align:center}
+.student-info div{padding:8px;background:rgba(255,255,255,.05);border-radius:8px}
+.student-info span{display:block;color:#a5d9ff;font-size:.85rem}
+.student-info strong{display:block;color:#fff;font-size:0.95rem}
+#fc-badge-icon{margin:15px auto;animation:floatSoft 2s ease-in-out infinite}
+#fc-badge-name{color:#1d4ed8}
+#fc-feedback{text-align:left;line-height:1.7}
+#fc-options button:disabled{opacity:.85;cursor:default}
+#fc-progress{transition:width .4s ease}
+@keyframes floatSoft{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 #67e8f933}50%{box-shadow:0 0 0 8px #67e8f900}}
+@keyframes enterUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ringSpin{to{transform:rotate(360deg)}}
+@media(max-width:520px){.game-options-grid{grid-template-columns:1fr}.panel{padding:16px}}
+
+
+/* Cyber-themed visual background for the Ultimate Final Challenge */
+#final-challenge{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  color:#eaf6ff;
+  background:
+    radial-gradient(circle at 12% 18%,rgba(34,211,238,.20),transparent 28%),
+    radial-gradient(circle at 88% 78%,rgba(59,130,246,.22),transparent 32%),
+    linear-gradient(135deg,#061326 0%,#0b2450 48%,#07172e 100%);
+  border:1px solid #2563eb;
+  box-shadow:inset 0 0 45px rgba(34,211,238,.08),0 10px 30px rgba(7,19,41,.18);
+}
+#final-challenge::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.34;
+  background-image:
+    linear-gradient(rgba(103,232,249,.12) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(103,232,249,.12) 1px,transparent 1px),
+    radial-gradient(circle,rgba(103,232,249,.8) 1px,transparent 2px);
+  background-size:34px 34px,34px 34px,68px 68px;
+  background-position:center;
+}
+#final-challenge h2{color:#67e8f9;text-shadow:0 0 16px rgba(34,211,238,.24)}
+#final-challenge h3{color:#a5f3fc}
+#final-challenge .lead,
+#final-challenge p,
+#final-challenge .small{color:#dbeafe}
+#final-challenge .game-container{
+  background:linear-gradient(145deg,rgba(9,30,61,.92),rgba(13,56,96,.88));
+  border:1px solid rgba(103,232,249,.65);
+  box-shadow:0 0 24px rgba(34,211,238,.10),inset 0 0 22px rgba(59,130,246,.10);
+  color:#eaf6ff;
+}
+#final-challenge .game-score-board{color:#67e8f9}
+#final-challenge .progress{background:rgba(148,163,184,.25)}
+#final-challenge .progress span{background:linear-gradient(90deg,#22d3ee,#3b82f6)}
+#final-challenge .game-option-btn{
+  background:linear-gradient(135deg,#1d4ed8,#0e7490);
+  border:1px solid rgba(165,243,252,.35);
+  box-shadow:0 4px 14px rgba(2,132,199,.18);
+}
+#final-challenge .game-option-btn:hover:not(:disabled){
+  background:linear-gradient(135deg,#2563eb,#0891b2);
+  box-shadow:0 0 18px rgba(34,211,238,.28);
+}
+#final-challenge .game-final-card{
+  background:linear-gradient(145deg,rgba(9,30,61,.96),rgba(13,56,96,.94));
+  border:2px solid #22d3ee;
+  color:#eaf6ff;
+  box-shadow:0 0 28px rgba(34,211,238,.16);
+}
+#final-challenge .game-final-card h2,
+#final-challenge .game-final-card h3{color:#67e8f9}
+#final-challenge #fc-final-score,
+#final-challenge #fc-correct-count,
+#final-challenge #fc-percentage,
+#final-challenge #fc-level,
+#final-challenge #fc-result-student{color:#e0f2fe!important}
+#final-challenge #fc-message{background:rgba(8,47,73,.8);border-left-color:#22d3ee;color:#e0f2fe}
+#final-challenge #fc-name-screen input{background:#f8fafc;color:#172033}
+#final-challenge #fc-certificate{
+  background:#fffdf4;
+  color:#172033;
+}
+@media(max-width:520px){
+  #final-challenge{padding:16px}
+}
+
+/* Styling for the added final challenge only */
+#fc-name-screen input:focus{outline:3px solid #bfdbfe;border-color:#2563eb}
+.fc-certificate{display:none;margin:22px auto;padding:28px 20px;max-width:850px;background:#fffdf4;border:8px double #c49a28;border-radius:12px;color:#172033;text-align:center}
+.fc-certificate h2{color:#8a6412;font-size:clamp(24px,4vw,36px);margin:4px 0 10px}
+.fc-certificate h1{color:#1d4ed8;font-size:clamp(26px,5vw,42px);overflow-wrap:anywhere}
+.fc-cert-score{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:20px 0;font-weight:bold}
+.fc-cert-score span{background:#fff7d6;border:1px solid #e7c96a;border-radius:9px;padding:8px 12px}
+.fc-cert-sign{border-top:1px solid #c49a28;display:inline-block;padding:10px 25px 0;margin-top:10px;color:#64748b}
+/* Certificate print layout: keep the website intact on screen and print only the certificate */
+@media print{
+ @page{size:A4 landscape;margin:12mm}
+ body.fc-printing *{visibility:hidden!important}
+ body.fc-printing #fc-certificate,body.fc-printing #fc-certificate *{visibility:visible!important}
+ body.fc-printing #fc-certificate{display:block!important;position:fixed!important;left:0!important;top:0!important;width:100%!important;max-width:none!important;min-height:0!important;margin:0!important;padding:28px 20px!important;background:#fffdf4!important;color:#172033!important;border:8px double #c49a28!important;border-radius:0!important;box-shadow:none!important;box-sizing:border-box!important;break-inside:avoid!important}
+ body.fc-printing #fc-certificate h2{color:#8a6412!important}
+ body.fc-printing #fc-certificate h1{color:#1d4ed8!important}
+ body.fc-printing #fc-certificate .fc-cert-score span{background:#fff7d6!important;border:1px solid #e7c96a!important;color:#172033!important}
+ body.fc-printing #fc-certificate .fc-cert-sign{color:#64748b!important}
+}
+
+
+#final-challenge .fc-drag-hint{grid-column:1/-1;color:#a5f3fc;font-size:.95rem}
+#final-challenge .fc-drag-bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0 18px}
+#final-challenge .fc-drag-chip{padding:11px 15px;border-radius:10px;background:linear-gradient(135deg,#164e9b,#0e7490);border:1px solid #67e8f9;color:#fff;font-weight:700;cursor:grab;touch-action:manipulation}
+#final-challenge .fc-drag-chip.selected{outline:3px solid #facc15;transform:translateY(-2px)}
+#final-challenge .fc-drag-chip.used{opacity:.35;cursor:default}
+#final-challenge .fc-drop-list{display:grid;gap:10px;grid-column:1/-1}
+#final-challenge .fc-drop-row{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;align-items:center;background:rgba(15,23,42,.45);padding:10px;border:1px solid rgba(103,232,249,.25);border-radius:10px}
+#final-challenge .fc-drop-description{color:#e0f2fe;font-weight:600}
+#final-challenge .fc-drop-zone{min-height:46px;border:2px dashed #67e8f9;border-radius:9px;padding:10px;color:#a5f3fc;text-align:center;font-size:.9rem}
+#final-challenge .fc-drop-zone.filled{border-style:solid;background:rgba(8,145,178,.2);color:#fff}
+#final-challenge .fc-drop-zone.drop-correct{border-color:#4ade80;background:rgba(22,163,74,.18)}
+#final-challenge .fc-drop-zone.drop-wrong{border-color:#fb7185;background:rgba(225,29,72,.16)}
+@media(max-width:560px){#final-challenge .fc-drop-row{grid-template-columns:1fr}#final-challenge .fc-drag-chip{font-size:.9rem}}
+
+
+
+/* Animated cyber HUD decorations for the Final Challenge only */
+#final-challenge{
+  background-image:radial-gradient(circle at 50% 0%,rgba(34,211,238,.16),transparent 36%),
+    radial-gradient(circle at 8% 88%,rgba(37,99,235,.18),transparent 28%),
+    linear-gradient(135deg,#061326 0%,#0b2450 48%,#07172e 100%);
+}
+#final-challenge .fc-cyber-decor{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#final-challenge .fc-floating-icon{position:absolute;display:grid;place-items:center;width:54px;height:54px;border:1px solid rgba(103,232,249,.42);border-radius:15px;background:rgba(5,25,55,.58);box-shadow:0 0 22px rgba(34,211,238,.18);font-size:25px;opacity:.78;animation:fcFloat 5s ease-in-out infinite,fcIconGlow 3s ease-in-out infinite}
+#final-challenge .fc-lock{top:12%;left:5%;animation-delay:-1s,0s}
+#final-challenge .fc-shield{top:23%;right:6%;font-size:29px;animation-delay:-2s,.5s}
+#final-challenge .fc-code{bottom:15%;left:8%;font-size:21px;font-weight:900;color:#67e8f9;animation-delay:-3s,1s}
+#final-challenge .fc-bug{bottom:22%;right:8%;animation-delay:-1.5s,1.2s}
+#final-challenge .fc-cloud{top:53%;left:2%;animation-delay:-2.5s,.7s}
+#final-challenge .fc-scan-line{position:absolute;left:0;right:0;height:2px;top:-5%;background:linear-gradient(90deg,transparent,rgba(103,232,249,.55),transparent);box-shadow:0 0 18px #22d3ee;animation:fcScan 9s linear infinite}
+@keyframes fcFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-13px) rotate(5deg)}}
+@keyframes fcIconGlow{0%,100%{filter:drop-shadow(0 0 2px rgba(34,211,238,.15))}50%{filter:drop-shadow(0 0 9px rgba(34,211,238,.65))}}
+@keyframes fcScan{0%{top:-5%;opacity:0}10%{opacity:.8}90%{opacity:.7}100%{top:105%;opacity:0}}
+
+/* Premium cyber-themed certificate; the paper itself stays light for clean printing */
+.fc-certificate{max-width:980px;padding:12px;background:linear-gradient(135deg,#071a35,#0e3b68 50%,#071a35);border:2px solid #38bdf8;border-radius:18px;box-shadow:0 0 0 5px rgba(34,211,238,.12),0 16px 45px rgba(2,8,23,.35);color:#172033}
+.fc-cert-inner{position:relative;overflow:hidden;min-height:470px;padding:28px 42px 20px;background:radial-gradient(circle at 50% 0%,rgba(34,211,238,.10),transparent 35%),linear-gradient(135deg,#fffefa,#f4f9ff);border:1px solid #d5b65d;outline:1px solid rgba(197,154,40,.45);outline-offset:-8px}
+.fc-cert-inner:before,.fc-cert-inner:after{content:'✦';position:absolute;color:#c49a28;font-size:34px;opacity:.75}
+.fc-cert-inner:before{top:15px;left:22px}.fc-cert-inner:after{right:22px;bottom:15px}
+.fc-cert-topline{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#164e78;font-size:11px;font-weight:900;letter-spacing:2px;border-bottom:1px solid #d9c37d;padding-bottom:10px}
+.fc-cert-emblem{position:relative;width:76px;height:76px;margin:17px auto 8px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#082b52,#12618b);border:3px solid #d6b75e;box-shadow:0 0 0 5px #e9dfbf;color:white}
+.fc-cert-emblem span{font-size:38px}.fc-cert-emblem i{position:absolute;right:-6px;bottom:-3px;color:#fbbf24;font-size:22px;font-style:normal}
+.fc-cert-kicker{color:#0e7490!important;font-size:11px;font-weight:900;letter-spacing:2.4px;margin:7px 0}
+.fc-certificate h2{color:#123b65!important;font-family:Georgia,serif;font-size:clamp(27px,4vw,39px);letter-spacing:.5px;margin:2px 0 8px}
+.fc-cert-rule{display:flex;align-items:center;gap:12px;max-width:360px;margin:0 auto 10px;color:#b58a25}.fc-cert-rule:before,.fc-cert-rule:after{content:'';height:1px;flex:1;background:#c49a28}
+.fc-cert-presented{color:#475569!important;margin:8px 0 0}.fc-certificate h1{font-family:Georgia,serif;color:#0b5683!important;font-size:clamp(30px,5vw,45px);margin:4px 0 8px;padding:0 8px 5px;border-bottom:2px solid #d8bd70;display:inline-block;max-width:100%}
+.fc-cert-description{max-width:700px;margin:10px auto;color:#334155!important;font-size:14px;line-height:1.7}
+.fc-certificate .fc-cert-score{gap:10px;margin:17px 0}.fc-certificate .fc-cert-score span{background:#eaf5fb;border:1px solid #b7d9e8;color:#123b65;padding:8px 14px;font-size:13px}
+.fc-cert-bottom{display:flex;justify-content:space-between;align-items:end;gap:20px;max-width:700px;margin:14px auto 0}.fc-certificate .fc-cert-sign{margin:0;padding:8px 10px 0;border-top:1px solid #8da3b3;color:#334155;min-width:220px;text-align:center}.fc-cert-sign b,.fc-cert-sign small{display:block}.fc-cert-sign small{font-size:10px;color:#64748b;margin-top:3px}
+.fc-cert-seal{width:65px;height:65px;flex:0 0 65px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px double #b58a25;border-radius:50%;color:#0e7490;font-size:25px;font-weight:900;line-height:1}.fc-cert-seal small{font-size:7px;letter-spacing:1px;text-align:center;color:#8a6412}
+.fc-cert-footerline{margin-top:16px;padding-top:8px;border-top:1px dashed #c8b16b;color:#164e78;font-size:9px;font-weight:900;letter-spacing:2px}
+@media(max-width:600px){#final-challenge .fc-floating-icon{width:40px;height:40px;font-size:19px;opacity:.45} .fc-cert-inner{padding:24px 18px;min-height:0}.fc-cert-topline{font-size:9px;letter-spacing:1px}.fc-cert-bottom{align-items:center}.fc-cert-description{font-size:12px}.fc-cert-footerline{letter-spacing:1px}}
+@media print{
+ body.fc-printing #fc-certificate{padding:10px!important;border:2px solid #38bdf8!important;border-radius:0!important;background:linear-gradient(135deg,#071a35,#0e3b68 50%,#071a35)!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+ body.fc-printing #fc-certificate .fc-cert-inner{min-height:0!important;padding:22px 36px 16px!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+ body.fc-printing #fc-certificate .fc-cert-inner *{visibility:visible!important}
+}
+
+
+#final-challenge #fc-level-cards .card{background:linear-gradient(145deg,rgba(10,35,70,.96),rgba(13,65,100,.92));color:#eaf6ff;border:1px solid rgba(103,232,249,.5)}
+#final-challenge #fc-level-cards .card p{color:#dbeafe}
+#final-challenge #fc-welcome-screen .note{background:rgba(8,47,73,.9);border-left-color:#22d3ee;color:#e0f2fe}
+
+
+.mm-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:10px 14px;margin:12px 0 16px}
+.mm-audio-btn{display:inline-flex;align-items:center;gap:6px;background:#0284c7;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:.88rem}
+.mm-audio-btn:hover{background:#0369a1}
+.mm-audio-btn.is-playing{background:#dc2626}
+.mm-tag{font-size:.8rem;font-weight:700;color:#075985;background:#e0f2fe;padding:4px 10px;border-radius:999px}
+.mm-caption{width:100%;margin-top:8px;padding:8px 12px;border-radius:8px;background:#e0f2fe;color:#0c4a6e;font-size:.86rem;font-weight:600;display:none}
+.mm-caption.show{display:block}
+.mm-pic{width:100%;height:92px;border-radius:10px;overflow:hidden;margin-bottom:10px;border:1px solid #cbd5e1;background:#0f172a}
+.mm-pic svg{width:100%;height:100%;display:block}
+.mm-widget{background:#f8fafc;border:1px solid #cbd5e1;border-left:5px solid #2563eb;border-radius:12px;padding:14px;margin:14px 0}
+.mm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
+.mm-tab{background:#e2e8f0;color:#172033;border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:.85rem}
+.mm-tab.is-active{background:#1d4ed8;color:#fff}
+.mm-box{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-size:.93rem}
+.mm-meter{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:8px}
+.mm-meter-fill{height:100%;width:0%;background:#22c55e;transition:width .25s ease,background-color .25s ease}
+.mm-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}
+.mm-check{display:flex;align-items:center;gap:8px;background:#fff;color:#172033;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;cursor:pointer;font-weight:600;font-size:.88rem;text-align:left}
+.mm-check.is-on{background:#dcfce7;border-color:#22c55e;color:#14532d}
+
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+</head>
+<body>
+<header>
+ <div class="symbol">🛡️⚡</div>
+ <div class="tech-orbit">
+  <span class="tech-icon i1">🔒</span><span class="tech-icon i2">⚠️</span><span class="tech-icon i3">💻</span>
+  <span class="tech-icon i4">🌐</span><span class="tech-icon i5">🔑</span>
+  <span class="orbit-ring ring-one"></span><span class="orbit-ring ring-two"></span>
+ </div>
+ <h1>Advanced Cyber Threats</h1>
+ <p>Interactive Learning Platform for Information & Communication Technology</p>
+ <p class="small" style="color:#dbeafe">Third Preparatory Year</p>
+</header>
+
+<div class="wrap">
+ <div class="topline">
+  <span>Explore topics, complete checks, and test your security knowledge!</span>
+  <span class="points">⭐ Points: <b id="points">0</b></span>
+ </div>
+ <nav>
+  <button id="btn-intro" class="active-nav" onclick="switchTab('intro')">🏁 Intro</button>
+  <button id="btn-threats" onclick="switchTab('threats')">⚠️ Threats</button>
+  <button id="btn-attacks" onclick="switchTab('attacks')">💻 Attack Types</button>
+  <button id="btn-defense" onclick="switchTab('defense')">🛡️ Defense</button>
+  <button id="btn-review" onclick="switchTab('review')">📝 Quiz</button>
+  <button id="btn-final-challenge" onclick="switchTab('final-challenge')" style="background:#7c3aed;color:#fff;">🎮 Game</button>
+ </nav>
+
+ <section id="intro" class="panel active">
+  <h2>Welcome to Advanced Cyber Threats!</h2>
+  <p class="lead">In this lesson, you will explore advanced cybersecurity threats, how malicious actors target computer networks, and modern ways to defend against them.</p>
+  <h3>What are Advanced Cyber Threats?</h3>
+  <p>These are complex, targeted, and persistent cyberattacks aimed at stealing sensitive data, disrupting operations, or gaining unauthorized access to systems beyond simple malware.</p>
+  <div class="cards">
+   <div class="card"><div class="emoji">🎯</div><b>Objectives</b><p>Identify major cyber threats and learn defensive measures.</p></div>
+   <div class="card"><div class="emoji">🧠</div><b>Interactive Learning</b><p>Study real scenarios and test your understanding.</p></div>
+   <div class="card"><div class="emoji">⭐</div><b>Earn Points</b><p>Get instant audio feedback on your quiz answers!</p></div>
+  </div>
+  <button class="action-btn" onclick="switchTab('threats')">Next: Core Threats →</button>
+ </section>
+
+ <section id="threats" class="panel">
+  <h2>1. Core Advanced Threats</h2>
+  <p>Advanced threats bypass traditional security controls using sophisticated techniques:</p>
+  <div class="mm-bar">
+   <button type="button" class="mm-audio-btn" onclick="mmPlayVoice('threats', this)">🔊 Play Slide Audio</button>
+   <span class="mm-tag">Images + Audio + Interactive</span>
+   <div class="mm-caption" id="mm-cap-threats"></div>
+  </div>
+  <div class="cards">
+   <div class="card"><div class="mm-pic"><svg viewBox="0 0 240 92" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="92" fill="#0f172a"/><rect x="20" y="18" width="52" height="56" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/><path d="M35 40v-9a11 11 0 0 1 22 0v9" fill="none" stroke="#fbbf24" stroke-width="3"/><rect x="32" y="40" width="28" height="22" rx="4" fill="#f59e0b"/><text x="86" y="42" fill="#f8fafc" font-family="Arial" font-size="13" font-weight="bold">FILE LOCK</text><text x="86" y="60" fill="#fca5a5" font-family="Arial" font-size="11">Ransom Demand</text></svg></div><b>Ransomware</b><p>Malware that encrypts your files and demands a ransom payment to unlock them.</p></div>
+   <div class="card"><div class="mm-pic"><svg viewBox="0 0 240 92" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="92" fill="#0b1d3a"/><rect x="20" y="21" width="60" height="46" rx="6" fill="#172554" stroke="#67e8f9" stroke-width="2"/><path d="M22 24l28 20 28-20" fill="none" stroke="#67e8f9" stroke-width="2.5"/><text x="94" y="42" fill="#e0f2fe" font-family="Arial" font-size="13" font-weight="bold">SPEAR BAIT</text><text x="94" y="60" fill="#7dd3fc" font-family="Arial" font-size="11">Targeted Message</text></svg></div><b>Spear Phishing</b><p>Highly targeted phishing messages directed at specific individuals using custom personal details.</p></div>
+   <div class="card"><div class="mm-pic"><svg viewBox="0 0 240 92" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="92" fill="#111827"/><rect x="20" y="20" width="54" height="52" rx="7" fill="#1f2937" stroke="#c084fc" stroke-width="2"/><polygon points="47,26 38,48 47,48 44,66 58,43 49,43" fill="#facc15"/><text x="88" y="42" fill="#f3e8ff" font-family="Arial" font-size="13" font-weight="bold">ZERO-DAY</text><text x="88" y="60" fill="#d8b4fe" font-family="Arial" font-size="11">Before Patch</text></svg></div><b>Zero-Day Vulnerability</b><p>A software flaw exploited by attackers before the developer creates a security patch.</p></div>
+   <div class="card"><div class="mm-pic"><svg viewBox="0 0 240 92" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="92" fill="#091629"/><circle cx="46" cy="46" r="24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="4 4"/><circle cx="46" cy="46" r="7" fill="#67e8f9"/><text x="84" y="42" fill="#ecfeff" font-family="Arial" font-size="13" font-weight="bold">APT STEALTH</text><text x="84" y="60" fill="#67e8f9" font-family="Arial" font-size="11">Long-Term Access</text></svg></div><b>APT (Advanced Persistent Threat)</b><p>A continuous, stealthy network attack where unauthorized users remain undetected for a long time.</p></div>
+  </div>
+  <div class="mm-widget">
+   <b>Interactive Threat Explorer:</b>
+   <div class="mm-tabs">
+    <button type="button" class="mm-tab is-active" onclick="mmPickThreat('ransom', this)">🔒 Ransomware</button>
+    <button type="button" class="mm-tab" onclick="mmPickThreat('phishing', this)">🎣 Spear Phishing</button>
+    <button type="button" class="mm-tab" onclick="mmPickThreat('zeroday', this)">⚡ Zero-Day</button>
+    <button type="button" class="mm-tab" onclick="mmPickThreat('apt', this)">🕵️ APT</button>
+   </div>
+   <div class="mm-box" id="mm-threat-box">
+    <div><b>Example:</b> Files get locked with a ransom message asking for payment.</div>
+    <div class="mm-meter"><div class="mm-meter-fill" style="width:90%;background:#ef4444"></div></div>
+   </div>
+  </div>
+  <div class="question" data-key="q_threats" data-explain="Ransomware locks or encrypts files and demands payment for decryption.">
+   <b>Quick Check: What is the main danger of Ransomware?</b>
+   <div class="answers">
+    <button class="answer" onclick="evaluateAnswer(this, false)">It speeds up device performance</button>
+    <button class="answer" onclick="evaluateAnswer(this, true)">It encrypts user files and demands payment for access</button>
+    <button class="answer" onclick="evaluateAnswer(this, false)">It automatically cleans temporary files</button>
+   </div><div class="feedback"></div>
+  </div>
+  <button class="action-btn" onclick="switchTab('attacks')">Next: Attack Types →</button>
+ </section>
+
+ <section id="attacks" class="panel">
+  <h2>2. Attack Vectors & Methods</h2>
+  <p>Understanding how cybercriminals execute network and system breaches:</p>
+  <div class="mm-bar">
+   <button type="button" class="mm-audio-btn" onclick="mmPlayVoice('attacks', this)">🔊 Play Slide Audio</button>
+   <span class="mm-tag">Images + Audio + Interactive</span>
+   <div class="mm-caption" id="mm-cap-attacks"></div>
+  </div>
+  <div class="cards">
+   <div class="card"><div class="mm-pic"><svg viewBox="0 0 240 92" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="92" fill="#0c192e"/><circle cx="34" cy="46" r="14" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/><circle cx="120" cy="46" r="16" fill="#7f1d1d" stroke="#f87171" stroke-width="2"/><circle cx="206" cy="46" r="14" fill="#0f766e" stroke="#5eead4" stroke-width="2"/><line x1="48" y1="46" x2="104" y2="46" stroke="#f87171" stroke-width="2.5"/><line x1="136" y1="46" x2="192" y2="46" stroke="#f87171" stroke-width="2.5"/><text x="120" y="21" text-anchor="middle" fill="#fca5a5" font-family="Arial" font-size="10" font-weight="bold">MIDDLE LINK</text></svg></div><b>Man-in-the-Middle (MitM)</b><p>The attacker secretly intercepts and alters communication between two trusting parties.</p></div>
+   <div class="card"><div class="mm-pic"><svg viewBox="0 0 240 92" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="92" fill="#17112b"/><path d="M18 28L94 46M18 46L94 46M18 64L94 46" stroke="#fb7185" stroke-width="2.5"/><rect x="102" y="25" width="118" height="42" rx="7" fill="#2e1065" stroke="#c084fc" stroke-width="2"/><text x="161" y="50" text-anchor="middle" fill="#f5d0fe" font-family="Arial" font-size="12" font-weight="bold">TRAFFIC FLOOD</text></svg></div><b>DDoS Attack</b><p>Flooding a service or website with massive artificial traffic to make it crash or unavailable.</p></div>
+   <div class="card"><div class="mm-pic"><svg viewBox="0 0 240 92" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="92" fill="#0b1c2c"/><circle cx="46" cy="46" r="16" fill="none" stroke="#fbbf24" stroke-width="3"/><line x1="62" y1="46" x2="90" y2="46" stroke="#fbbf24" stroke-width="3"/><text x="104" y="42" fill="#fef3c7" font-family="Arial" font-size="12" font-weight="bold">STOLEN LOGINS</text><text x="104" y="60" fill="#fde68a" font-family="Arial" font-size="10">Multi-Site Retry</text></svg></div><b>Credential Stuffing</b><p>Automated attacks using stolen usernames and passwords to gain entry into multiple platforms.</p></div>
+  </div>
+  <div class="mm-widget">
+   <b>Interactive Attack Explorer:</b>
+   <div class="mm-tabs">
+    <button type="button" class="mm-tab is-active" onclick="mmPickAttack('mitm', this)">🔄 MitM</button>
+    <button type="button" class="mm-tab" onclick="mmPickAttack('ddos', this)">🛑 DDoS</button>
+    <button type="button" class="mm-tab" onclick="mmPickAttack('cred', this)">🔑 Credential Stuffing</button>
+   </div>
+   <div class="mm-box" id="mm-attack-box">
+    <div><b>How it happens:</b> An attacker intercepts messages between two sides on a connection.</div>
+    <div class="mm-meter"><div class="mm-meter-fill" style="width:80%;background:#f97316"></div></div>
+   </div>
+  </div>
+  <div class="question" data-key="q_attack" data-explain="MitM attacks intercept communication secretly between sender and receiver.">
+   <b>Quick Check: What happens during a Man-in-the-Middle attack?</b>
+   <div class="answers">
+    <button class="answer" onclick="evaluateAnswer(this, false)">Network cables are physically cut</button>
+    <button class="answer" onclick="evaluateAnswer(this, true)">Communication between two parties is secretly intercepted</button>
+    <button class="answer" onclick="evaluateAnswer(this, false)">Your computer monitor turns off</button>
+   </div><div class="feedback"></div>
+  </div>
+  <button class="action-btn" onclick="switchTab('defense')">Next: Defense Strategies →</button>
+ </section>
+
+ <section id="defense" class="panel">
+  <h2>3. Cybersecurity Defense Strategies</h2>
+  <p>Effective defense requires multiple layers of protection and continuous vigilance:</p>
+  <div class="mm-bar">
+   <button type="button" class="mm-audio-btn" onclick="mmPlayVoice('defense', this)">🔊 Play Slide Audio</button>
+   <span class="mm-tag">Images + Audio + Interactive</span>
+   <div class="mm-caption" id="mm-cap-defense"></div>
+  </div>
+  <div class="cards">
+   <div class="card"><div class="mm-pic"><svg viewBox="0 0 240 92" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="92" fill="#072526"/><rect x="24" y="23" width="42" height="46" rx="6" fill="#115e59" stroke="#5eead4" stroke-width="2"/><text x="45" y="51" text-anchor="middle" fill="#ccfbf1" font-family="Arial" font-size="12" font-weight="bold">1st</text><rect x="78" y="23" width="42" height="46" rx="6" fill="#0f766e" stroke="#2dd4bf" stroke-width="2"/><text x="99" y="51" text-anchor="middle" fill="#ccfbf1" font-family="Arial" font-size="12" font-weight="bold">2nd</text><text x="176" y="50" text-anchor="middle" fill="#99f6e4" font-family="Arial" font-size="12" font-weight="bold">2-STEP MFA</text></svg></div><b>Multi-Factor Authentication (MFA)</b><p>Requires 2 or more verification steps to access accounts securely.</p></div>
+   <div class="card"><div class="mm-pic"><svg viewBox="0 0 240 92" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="92" fill="#091e3a"/><circle cx="48" cy="46" r="20" fill="none" stroke="#38bdf8" stroke-width="3"/><polygon points="48,32 56,43 52,43 52,60 44,60 44,43 40,43" fill="#38bdf8"/><text x="84" y="50" fill="#e0f2fe" font-family="Arial" font-size="12" font-weight="bold">PATCH FIX</text></svg></div><b>Software Patching</b><p>Regular updates fix security bugs before attackers can exploit them.</p></div>
+   <div class="card"><div class="mm-pic"><svg viewBox="0 0 240 92" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="92" fill="#0b241c"/><rect x="24" y="24" width="48" height="14" rx="4" fill="#166534" stroke="#4ade80" stroke-width="1.5"/><rect x="24" y="42" width="48" height="14" rx="4" fill="#166534" stroke="#4ade80" stroke-width="1.5"/><rect x="24" y="60" width="48" height="12" rx="4" fill="#15803d" stroke="#86efac" stroke-width="1.5"/><text x="86" y="50" fill="#dcfce7" font-family="Arial" font-size="12" font-weight="bold">SAFE BACKUP</text></svg></div><b>Encrypted Backups</b><p>Keeping isolated offline backups prevents data loss during Ransomware incidents.</p></div>
+   <div class="card"><div class="mm-pic"><svg viewBox="0 0 240 92" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="92" fill="#0b1936"/><ellipse cx="48" cy="46" rx="26" ry="16" fill="#172554" stroke="#67e8f9" stroke-width="2"/><circle cx="48" cy="46" r="7" fill="#22d3ee"/><text x="88" y="50" fill="#ecfeff" font-family="Arial" font-size="12" font-weight="bold">EDR WATCH</text></svg></div><b>EDR Monitoring</b><p>Real-time endpoint detection helps identify suspicious network behavior immediately.</p></div>
+  </div>
+  <div class="mm-widget">
+   <b>Interactive Defense Check:</b>
+   <div class="mm-checks">
+    <button type="button" class="mm-check" onclick="mmToggleCheck(this, 25)"><span class="mm-box-ico">☐</span> MFA Enabled</button>
+    <button type="button" class="mm-check" onclick="mmToggleCheck(this, 25)"><span class="mm-box-ico">☐</span> Software Patched</button>
+    <button type="button" class="mm-check" onclick="mmToggleCheck(this, 25)"><span class="mm-box-ico">☐</span> Encrypted Backups</button>
+    <button type="button" class="mm-check" onclick="mmToggleCheck(this, 25)"><span class="mm-box-ico">☐</span> EDR Monitoring</button>
+   </div>
+   <div id="mm-def-text" style="margin-top:8px;font-weight:700">Defense Readiness: 0%</div>
+   <div class="mm-meter"><div class="mm-meter-fill" id="mm-def-bar" style="width:0%;background:#22c55e"></div></div>
+  </div>
+  <div class="question" data-key="q_defense" data-explain="Encrypted backups preserve isolated copies of important files to help prevent data loss during Ransomware attacks.">
+   <b>Quick Check: Which defense strategy helps prevent data loss during a Ransomware incident?</b>
+   <div class="answers">
+    <button class="answer" onclick="evaluateAnswer(this, false)">Ignoring system updates</button>
+    <button class="answer" onclick="evaluateAnswer(this, true)">Keeping encrypted backups of important files</button>
+    <button class="answer" onclick="evaluateAnswer(this, false)">Disabling all authentication checks</button>
+   </div><div class="feedback"></div>
+  </div>
+  <button class="action-btn" onclick="switchTab('review')">Proceed to Lesson Quiz →</button>
+ </section>
+
+ <section id="review" class="panel">
+  <h2>📝 Final Lesson Quiz</h2>
+  <p>Answer the following questions to test your knowledge and earn total points!</p>
+  <div class="progress"><span id="progressBar"></span></div>
+  <div class="question" data-key="qz1" data-explain="APT stands for Advanced Persistent Threat, representing long-term stealthy cyber intrusions.">
+   <b>1. What does the acronym APT stand for?</b><div class="answers">
+    <button class="answer" onclick="evaluateAnswer(this, false)">Automated Password Technology</button>
+    <button class="answer" onclick="evaluateAnswer(this, true)">Advanced Persistent Threat</button>
+    <button class="answer" onclick="evaluateAnswer(this, false)">Applied Protection Task</button>
+   </div><div class="feedback"></div>
+  </div>
+  <div class="question" data-key="qz2" data-explain="Zero-Day vulnerabilities are software flaws exploited prior to vendor patch releases.">
+   <b>2. What is a Zero-Day vulnerability?</b><div class="answers">
+    <button class="answer" onclick="evaluateAnswer(this, true)">A security flaw exploited before a patch is created</button>
+    <button class="answer" onclick="evaluateAnswer(this, false)">An expired password policy</button>
+    <button class="answer" onclick="evaluateAnswer(this, false)">A virus that deletes itself in 0 days</button>
+   </div><div class="feedback"></div>
+  </div>
+  <div class="question" data-key="qz3" data-explain="MFA adds extra layers of verification beyond just a password for enhanced security.">
+   <b>3. Why is Multi-Factor Authentication (MFA) crucial?</b><div class="answers">
+    <button class="answer" onclick="evaluateAnswer(this, false)">It speeds up web browsing</button>
+    <button class="answer" onclick="evaluateAnswer(this, true)">It provides extra authentication steps beyond just passwords</button>
+    <button class="answer" onclick="evaluateAnswer(this, false)">It removes all viruses automatically</button>
+   </div><div class="feedback"></div>
+  </div>
+  <div class="note" id="quizSummary">Complete all questions to finalize your score!</div>
+  <button id="quizToGameBtn" class="action-btn" onclick="switchTab('final-challenge')" style="display:none;background:#7c3aed;color:#fff;">🎮 Start Cyber Security Game →</button>
+ </section>
+
+ <section id="final-challenge" class="panel">
+  <div class="fc-cyber-decor" aria-hidden="true">
+   <span class="fc-floating-icon fc-lock">🔒</span>
+   <span class="fc-floating-icon fc-shield">🛡️</span>
+   <span class="fc-floating-icon fc-code">&lt;/&gt;</span>
+   <span class="fc-floating-icon fc-bug">🕷️</span>
+   <span class="fc-floating-icon fc-cloud">☁️</span>
+   <span class="fc-scan-line"></span>
+  </div>
+  <h2>🎮 Cyber Security Game</h2>
+  <p class="lead">Enter your name, unlock three cybersecurity levels one by one, and earn points by solving every challenge correctly.</p>
+
+  <div class="game-container" id="fc-name-screen">
+   <h3>👤 Enter Your Name</h3>
+   <p>Type your name before starting the game.</p>
+   <input id="fc-student-name" type="text" maxlength="60" placeholder="Enter your name here" autocomplete="name" style="width:min(100%,460px);padding:13px 15px;border:2px solid #93c5fd;border-radius:10px;font-size:1rem;">
+   <div id="fc-name-error" style="color:#b91c1c;font-weight:bold;min-height:1.5em;margin-top:6px"></div>
+   <button class="action-btn" onclick="fcContinue()">Continue →</button>
+  </div>
+
+  <div class="game-container" id="fc-welcome-screen" style="display:none">
+   <div style="font-size:48px">👋</div>
+   <h3 id="fc-welcome-title">Welcome!</h3>
+   <p>Your mission has three levels. Each level is based on the lesson: identify threats, understand attack methods, and choose the right defenses.</p>
+   <div class="note" style="text-align:left"><b>🎮 Game Rules</b><br>• Complete the current level to unlock the next one.<br>• Every question must be answered correctly before you can continue.<br>• Wrong answers can be tried again; they do not end the game.<br>• Earn 10 points on your first try, 7 on your second, and 5 on later tries.<br>• Questions include Multiple Choice, True / False, and Drag & Drop.<br>• Bronze: 60–83 points | Silver: 84–107 points | Gold: 108–120 points.</div>
+   <p><b>3 Levels • 12 Challenges • 120 Maximum Points</b></p>
+   <button class="action-btn" onclick="fcStartGame()">🗺️ View Levels</button>
+  </div>
+
+  <div class="game-container" id="fc-levels-screen" style="display:none">
+   <h3>🗺️ Cyber Mission Map</h3>
+   <p>Complete each mission to unlock the next one.</p>
+   <div id="fc-level-cards" class="cards"></div>
+  </div>
+
+  <div class="game-container" id="fc-level-complete" style="display:none">
+   <div style="font-size:48px">🔓</div>
+   <h3 id="fc-level-complete-title">Level Completed!</h3>
+   <p id="fc-level-complete-text"></p>
+   <button class="action-btn" onclick="fcShowLevels()">🗺️ Back to Mission Map</button>
+  </div>
+
+  <div class="game-container" id="fc-play-area" style="display:none">
+   <div class="game-score-board">⭐ Challenge Score: <span id="fc-score">0</span>/120</div>
+   <div id="fc-current-level-label" style="font-weight:800;color:#67e8f9"></div>
+   <div class="progress"><span id="fc-progress"></span></div>
+   <h3 id="fc-title">Question 1 of 4</h3>
+   <p id="fc-type-label" class="small" style="font-weight:bold"></p>
+   <p id="fc-question" style="font-weight:bold;font-size:1.1rem"></p>
+   <div class="game-options-grid" id="fc-options"></div>
+   <div id="fc-feedback" class="feedback" style="min-height:45px"></div>
+   <button id="fc-next" class="action-btn" onclick="fcNext()" style="display:none">Next Question →</button>
+  </div>
+
+  <div id="fc-result" class="game-final-card">
+   <h2 id="fc-result-title">🏆 Your Final Results</h2>
+   <p id="fc-result-student" style="font-size:1.1rem;font-weight:bold"></p>
+   <div style="font-size:48px" id="fc-badge-icon">🏅</div>
+   <h3 id="fc-badge-name"></h3>
+   <p id="fc-final-score"></p>
+   <p id="fc-correct-count"></p>
+   <p id="fc-percentage"></p>
+   <p id="fc-level"></p>
+   <p id="fc-status" style="font-weight:bold;font-size:1.15rem"></p>
+   <div class="note" id="fc-message"></div>
+   <div id="fc-certificate" class="fc-certificate">
+    <div class="fc-cert-inner">
+     <div class="fc-cert-topline"><span>CYBER SECURITY ACADEMY</span><span>● VERIFIED ACHIEVEMENT</span></div>
+     <div class="fc-cert-emblem"><span>🛡️</span><i>✦</i></div>
+     <p class="fc-cert-kicker">ADVANCED CYBER THREATS • FINAL CHALLENGE</p>
+     <h2>Certificate of Achievement</h2>
+     <div class="fc-cert-rule"><span>✧</span></div>
+     <p class="fc-cert-presented">This certificate is proudly presented to</p>
+     <h1 id="fc-cert-name"></h1>
+     <p class="fc-cert-description">In recognition of successfully completing the <b>Advanced Cyber Threats</b> interactive challenge and demonstrating knowledge of digital safety and cyber defense.</p>
+     <div class="fc-cert-score"><span id="fc-cert-score"></span><span id="fc-cert-level"></span><span id="fc-cert-date"></span></div>
+     <div class="fc-cert-bottom"><div class="fc-cert-sign"><b>Cybersecurity Learning Platform</b><small>Authorized Learning Certificate</small></div><div class="fc-cert-seal">✓<small>CYBER<br>READY</small></div></div>
+     <div class="fc-cert-footerline">THINK SMART • STAY SAFE • DEFEND THE DIGITAL WORLD</div>
+    </div>
+   </div>
+   <button class="action-btn" onclick="fcPrintCertificate(this)">📄 Download Certificate PDF / Print</button>
+   <button class="action-btn" onclick="fcRestart()">🔄 Try Again</button>
+  </div>
+ </section>
+</div>
+
+<footer class="site-footer">
+ <h3>Advanced Cyber Threats Educational Platform</h3>
+ <div class="student-info">
+  <div><span>Student Name</span><strong>ملك عصام مبروك محمد</strong></div>
+  <div><span>Grade</span><strong>Third Preparatory Year</strong></div>
+  <div><span>Subject</span><strong>Information and Communication Technology</strong></div>
+  <div><span>Lesson</span><strong>Advanced Cyber Threats</strong></div>
+ </div>
+ <p class="small" style="color:#93c5fd">Designed Interactively for Educational Excellence © 2026</p>
+</footer>
+
+<script>
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSound(type) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (type === 'complete') {
+    [523.25,659.25,783.99,1046.50].forEach((freq,idx)=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.connect(g);g.connect(audioCtx.destination);o.type='triangle';
+      o.frequency.value=freq;
+      g.gain.setValueAtTime(0.15,audioCtx.currentTime+idx*.1);
+      g.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+idx*.1+.4);
+      o.start(audioCtx.currentTime+idx*.1);o.stop(audioCtx.currentTime+idx*.1+.4);
+    });
+    return;
+  }
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  osc.connect(gain);gain.connect(audioCtx.destination);
+  if(type==='correct'){
+    osc.type='triangle';osc.frequency.setValueAtTime(523.25,audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(880,audioCtx.currentTime+.25);
+    gain.gain.setValueAtTime(.2,audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+.25);
+    osc.start();osc.stop(audioCtx.currentTime+.25);
+  }else{
+    osc.type='sawtooth';osc.frequency.setValueAtTime(220,audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(130.81,audioCtx.currentTime+.3);
+    gain.gain.setValueAtTime(.25,audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+.3);
+    osc.start();osc.stop(audioCtx.currentTime+.3);
+  }
+}
+let totalPoints=0;
+let answeredSet=new Set();
+const quizQuestionsCount=3;
+
+function switchTab(tabId) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active-nav'));
+  const targetPanel=document.getElementById(tabId);
+  if(targetPanel)targetPanel.classList.add('active');
+  const targetBtn=document.getElementById('btn-'+tabId);
+  if(targetBtn)targetBtn.classList.add('active-nav');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function evaluateAnswer(btn,isCorrect) {
+  const qContainer=btn.closest('.question'),qKey=qContainer.dataset.key;
+  if(qContainer.dataset.answered==="true")return;
+  qContainer.dataset.answered="true";answeredSet.add(qKey);
+  const allBtns=qContainer.querySelectorAll('.answer');
+  allBtns.forEach(b=>b.disabled=true);
+  const fbDiv=qContainer.querySelector('.feedback');
+  fbDiv.classList.add('show');
+  const explanation=qContainer.dataset.explain||"";
+  if(isCorrect){
+    btn.classList.add('correct');fbDiv.classList.add('correct-fb');
+    fbDiv.innerHTML="✅ Correct! "+explanation;playSound('correct');totalPoints+=15;
+  }else{
+    btn.classList.add('wrong');fbDiv.classList.add('wrong-fb');
+    fbDiv.innerHTML="❌ Incorrect. "+explanation;playSound('wrong');
+    allBtns.forEach(b=>{if(b.getAttribute('onclick').includes('true'))b.classList.add('correct');});
+  }
+  document.getElementById('points').innerText=totalPoints;
+  const quizAnswered=Array.from(answeredSet).filter(k=>k.startsWith('qz')).length;
+  document.getElementById('progressBar').style.width=(quizAnswered/quizQuestionsCount*100)+'%';
+  if(quizAnswered===quizQuestionsCount){
+    document.getElementById('quizSummary').innerHTML="🎉 Excellent job! You have completed all quiz questions successfully!";
+    const gameBtn=document.getElementById('quizToGameBtn');
+    if(gameBtn)gameBtn.style.display='inline-block';
+    setTimeout(()=>playSound('complete'),400);
+  }
+}
+
+/* Added Final Challenge game: name first, then welcome, game, results and certificate */
+const fcLevels=[
+ {title:'Level 1 — Threat Detective',icon:'🕵️',theme:'Recognize the threats',description:'Identify ransomware, spear phishing, Zero-Day vulnerabilities, and APTs.',questions:[
+  {type:'Multiple Choice',q:'A malicious program encrypts your files and demands payment to unlock them. What is it?',options:['Ransomware','MFA','Encrypted Backup'],correct:0,feedback:'Ransomware encrypts files and demands a ransom payment.'},
+  {type:'True / False',q:'Spear phishing uses targeted messages designed for a specific person.',options:['True','False'],correct:0,feedback:'Spear phishing is highly targeted and may use personal details.'},
+  {type:'Multiple Choice',q:'What is a Zero-Day vulnerability?',options:['A regular software update','A software flaw exploited before a patch is available','A protected backup copy'],correct:1,feedback:'A Zero-Day flaw is exploited before the developer creates a security patch.'},
+  {type:'Drag & Drop',q:'Match each threat with its description.',pairs:[{id:'ransom',left:'Ransomware',right:'Encrypts files and demands payment'},{id:'apt',left:'APT',right:'A stealthy intrusion that remains undetected for a long time'},{id:'zero',left:'Zero-Day',right:'A flaw exploited before a patch is available'}],feedback:'These are the key threat definitions from the Core Advanced Threats lesson.'}
+ ]},
+ {title:'Level 2 — Attack Tracker',icon:'🎯',theme:'Understand attack methods',description:'Explore MitM, DDoS, credential stuffing, and phishing scenarios.',questions:[
+  {type:'Multiple Choice',q:'During which attack does someone secretly intercept communication between two parties?',options:['DDoS','Man-in-the-Middle (MitM)','Encrypted Backup'],correct:1,feedback:'A MitM attack secretly intercepts communication between two parties.'},
+  {type:'True / False',q:'A DDoS attack floods a website or service with artificial traffic to make it unavailable.',options:['True','False'],correct:0,feedback:'DDoS attacks disrupt availability by flooding a service with traffic.'},
+  {type:'Multiple Choice',q:'An attacker tries leaked username and password combinations on other platforms. Which attack is this?',options:['Credential Stuffing','Software Patching','EDR Monitoring'],correct:0,feedback:'Credential stuffing reuses stolen login combinations to try to access accounts.'},
+  {type:'Drag & Drop',q:'Match each attack method with its example.',pairs:[{id:'mitm',left:'MitM',right:'Secretly intercepts communication'},{id:'ddos',left:'DDoS',right:'Floods a service with traffic'},{id:'stuff',left:'Credential Stuffing',right:'Tries leaked username and password combinations'}],feedback:'Each description matches an attack method explained in Attack Vectors & Methods.'}
+ ]},
+ {title:'Level 3 — Cyber Guardian',icon:'🛡️',theme:'Choose the right defense',description:'Use MFA, software patching, encrypted backups, and EDR monitoring.',questions:[
+  {type:'Multiple Choice',q:'What does Multi-Factor Authentication (MFA) add to account security?',options:['Extra identity verification steps','More screen brightness','Automatic deletion of every file'],correct:0,feedback:'MFA requires two or more verification steps to access an account.'},
+  {type:'True / False',q:'Software patches help fix known security bugs and vulnerabilities.',options:['True','False'],correct:0,feedback:'Software updates and patches fix known security issues.'},
+  {type:'Multiple Choice',q:'Which defense keeps a protected copy of important files to help prevent data loss?',options:['DDoS','Encrypted Backup','Credential Stuffing'],correct:1,feedback:'Encrypted backups preserve protected copies of important files.'},
+  {type:'Drag & Drop',q:'Match each defense strategy with its purpose.',pairs:[{id:'mfa',left:'MFA',right:'Adds extra identity verification'},{id:'patch',left:'Software Patching',right:'Fixes known security bugs'},{id:'edr',left:'EDR Monitoring',right:'Detects suspicious endpoint behavior'}],feedback:'These are the defense strategies introduced in the lesson.'}
+ ]}
+];
+let fcLevelIndex=0,fcQuestionIndex=0,fcScore=0,fcCorrect=0,fcLocked=false,fcStudentName='',fcAttempts=0,fcUnlocked=1,fcSelectedDrag=null;
+const fcMaxScore=120;
+function fcShow(id){['fc-name-screen','fc-welcome-screen','fc-levels-screen','fc-level-complete','fc-play-area','fc-result'].forEach(x=>document.getElementById(x).style.display=x===id?'block':'none');}
+function fcContinue(){const field=document.getElementById('fc-student-name'),name=field.value.trim();if(!name){document.getElementById('fc-name-error').textContent='Please enter your name to continue.';field.focus();return;}fcStudentName=name;document.getElementById('fc-name-error').textContent='';fcShow('fc-welcome-screen');document.getElementById('fc-welcome-title').textContent=`Welcome, ${fcStudentName}!`;}
+function fcStartGame(){fcLevelIndex=0;fcQuestionIndex=0;fcScore=0;fcCorrect=0;fcUnlocked=1;fcShowLevels();}
+function fcShowLevels(){document.getElementById('fc-result').style.display='none';const holder=document.getElementById('fc-level-cards');holder.innerHTML='';fcLevels.forEach((level,i)=>{const unlocked=i<fcUnlocked,completed=i<fcUnlocked-1;const card=document.createElement('div');card.className='card';card.style.borderColor=unlocked?'#22d3ee':'#64748b';card.style.opacity=unlocked?'1':'.55';const status=completed?'✅ Completed':unlocked?'🔓 Unlocked':'🔒 Locked';card.innerHTML=`<div class="emoji">${level.icon}</div><b>${level.title}</b><p>${level.description}</p><p style="font-weight:800;color:${unlocked?'#67e8f9':'#94a3b8'}">${status}</p>`;const btn=document.createElement('button');btn.className='action-btn';btn.textContent=unlocked?(completed?'Review Level':'Start Level'):'Complete previous level first';btn.disabled=!unlocked||completed;btn.style.opacity=unlocked&&!completed?'1':'.6';if(!unlocked||completed)btn.style.cursor='not-allowed';btn.onclick=()=>fcStartLevel(i);card.appendChild(btn);holder.appendChild(card);});fcShow('fc-levels-screen');}
+function fcStartLevel(index){if(index>=fcUnlocked)return;fcLevelIndex=index;fcQuestionIndex=0;fcAttempts=0;fcShow('fc-play-area');fcRender();}
+function fcCurrentQuestion(){return fcLevels[fcLevelIndex].questions[fcQuestionIndex];}
+function fcRender(){const level=fcLevels[fcLevelIndex],q=fcCurrentQuestion();fcLocked=false;fcAttempts=0;document.getElementById('fc-current-level-label').textContent=`${level.icon} ${level.title} • ${level.theme}`;document.getElementById('fc-title').textContent=`Challenge ${fcQuestionIndex+1} of ${level.questions.length}`;document.getElementById('fc-type-label').textContent=q.type==='Multiple Choice'?'📝 Multiple Choice':q.type==='True / False'?'☑️ True / False':'↔️ Drag & Drop';document.getElementById('fc-question').textContent=q.q;document.getElementById('fc-score').textContent=fcScore;const done=fcLevels.slice(0,fcLevelIndex).reduce((n,l)=>n+l.questions.length,0)+fcQuestionIndex;document.getElementById('fc-progress').style.width=(done/12*100)+'%';const feedback=document.getElementById('fc-feedback');feedback.style.display='none';feedback.className='feedback';feedback.textContent='';document.getElementById('fc-next').style.display='none';document.getElementById('fc-next').textContent='Next Challenge →';fcBuildQuestion();}
+function fcBuildQuestion(){const q=fcCurrentQuestion(),grid=document.getElementById('fc-options');grid.innerHTML='';if(q.type==='Drag & Drop'){const hint=document.createElement('p');hint.className='fc-drag-hint';hint.textContent='Drag each term to its matching description. On a phone, tap a term, then tap its matching box.';grid.appendChild(hint);const bank=document.createElement('div');bank.className='fc-drag-bank';[...q.pairs].sort(()=>Math.random()-.5).forEach(pair=>{const chip=document.createElement('div');chip.className='fc-drag-chip';chip.textContent=pair.left;chip.draggable=true;chip.dataset.pair=pair.id;chip.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',pair.id));chip.addEventListener('click',()=>{if(fcLocked)return;document.querySelectorAll('.fc-drag-chip').forEach(x=>x.classList.remove('selected'));chip.classList.add('selected');fcSelectedDrag=pair.id;});bank.appendChild(chip);});grid.appendChild(bank);const targets=document.createElement('div');targets.className='fc-drop-list';q.pairs.forEach(pair=>{const row=document.createElement('div');row.className='fc-drop-row';const desc=document.createElement('div');desc.className='fc-drop-description';desc.textContent=pair.right;const zone=document.createElement('div');zone.className='fc-drop-zone';zone.dataset.answer=pair.id;zone.textContent='Drop or tap a term here';zone.addEventListener('dragover',e=>e.preventDefault());zone.addEventListener('drop',e=>{e.preventDefault();fcPlaceDrag(e.dataTransfer.getData('text/plain'),zone);});zone.addEventListener('click',()=>{if(fcSelectedDrag)fcPlaceDrag(fcSelectedDrag,zone);});row.append(desc,zone);targets.appendChild(row);});grid.appendChild(targets);fcSelectedDrag=null;}else{q.options.forEach((option,index)=>{const btn=document.createElement('button');btn.className='game-option-btn';btn.textContent=option;btn.onclick=()=>fcAnswer(index,btn);grid.appendChild(btn);});}}
+function fcAwardCorrect(feedback){const points=fcAttempts===0?10:fcAttempts===1?7:5;fcScore+=points;fcCorrect++;totalPoints+=points;document.getElementById('points').textContent=totalPoints;document.getElementById('fc-score').textContent=fcScore;feedback.style.display='block';feedback.className='feedback show correct-fb';feedback.textContent=`✅ Correct! +${points} points. `+fcCurrentQuestion().feedback;playSound('correct');fcLocked=true;document.getElementById('fc-next').style.display='inline-block';document.getElementById('fc-next').textContent=fcQuestionIndex===3?'🏁 Complete Level':'Next Challenge →';const completed=fcLevels.slice(0,fcLevelIndex).reduce((n,l)=>n+l.questions.length,0)+fcQuestionIndex+1;document.getElementById('fc-progress').style.width=(completed/12*100)+'%';}
+function fcAnswer(selected,clickedButton){if(fcLocked)return;const q=fcCurrentQuestion(),feedback=document.getElementById('fc-feedback');if(selected===q.correct){fcAwardCorrect(feedback);clickedButton.classList.add('correct');document.querySelectorAll('#fc-options button').forEach(b=>b.disabled=true);}else{fcAttempts++;clickedButton.classList.add('wrong');feedback.style.display='block';feedback.className='feedback show wrong-fb';feedback.textContent='❌ Not quite. Try again — you must find the correct answer to unlock the next challenge.';playSound('wrong');}}
+function fcPlaceDrag(pairId,zone){if(fcLocked||!pairId||zone.dataset.placed)return;const chip=[...document.querySelectorAll('.fc-drag-chip')].find(x=>x.dataset.pair===pairId);if(!chip||chip.dataset.used==='true')return;zone.textContent=chip.textContent;zone.dataset.placed=pairId;zone.classList.add('filled');chip.dataset.used='true';chip.classList.add('used');chip.draggable=false;chip.classList.remove('selected');fcSelectedDrag=null;const zones=[...document.querySelectorAll('#fc-options .fc-drop-zone')];if(zones.every(z=>z.dataset.placed))fcCheckDrag();}
+function fcCheckDrag(){const q=fcCurrentQuestion(),zones=[...document.querySelectorAll('#fc-options .fc-drop-zone')],allCorrect=zones.every(z=>z.dataset.placed===z.dataset.answer),feedback=document.getElementById('fc-feedback');if(allCorrect){zones.forEach(z=>z.classList.add('drop-correct'));fcAwardCorrect(feedback);}else{fcAttempts++;zones.forEach(z=>z.classList.add(z.dataset.placed===z.dataset.answer?'drop-correct':'drop-wrong'));feedback.style.display='block';feedback.className='feedback show wrong-fb';feedback.textContent='❌ Some matches are incorrect. Try the matching challenge again to unlock the next one.';playSound('wrong');const retry=document.createElement('button');retry.className='action-btn';retry.textContent='↻ Try this matching challenge again';retry.onclick=()=>{fcBuildQuestion();};feedback.appendChild(document.createElement('br'));feedback.appendChild(retry);}}
+function fcNext(){if(!fcLocked)return;fcQuestionIndex++;if(fcQuestionIndex<fcLevels[fcLevelIndex].questions.length){fcRender();return;}fcCompleteLevel();}
+function fcCompleteLevel(){fcShow('fc-level-complete');const last=fcLevelIndex===2;document.getElementById('fc-level-complete-title').textContent=last?'🏆 All Levels Completed!':`🔓 ${fcLevels[fcLevelIndex].title} Completed!`;document.getElementById('fc-level-complete-text').textContent=last?`Excellent work, ${fcStudentName}! You completed all three cybersecurity missions. Your final badge and certificate are ready.`:`Great work, ${fcStudentName}! You earned ${fcScore} points so far. The next level is now unlocked.`;fcUnlocked=Math.max(fcUnlocked,fcLevelIndex+2);if(last){setTimeout(fcFinish,900);}}
+function fcFinish(){fcShow('fc-result');const percent=Math.round(fcScore/fcMaxScore*100);let badge,badgeName,message;if(percent>=90){badge='🥇';badgeName='Gold Cyber Guardian';message='Outstanding! You earned the Gold Cyber Guardian badge.';}else if(percent>=70){badge='🥈';badgeName='Silver Cyber Defender';message='Great job! You earned the Silver Cyber Defender badge.';}else{badge='🥉';badgeName='Bronze Cyber Explorer';message='Well done! You completed all levels and earned the Bronze Cyber Explorer badge.';}document.getElementById('fc-result-student').textContent=`Student: ${fcStudentName}`;document.getElementById('fc-badge-icon').textContent=badge;document.getElementById('fc-badge-name').textContent=badgeName;document.getElementById('fc-final-score').textContent=`Your Score: ${fcScore} / ${fcMaxScore} points`;document.getElementById('fc-correct-count').textContent='Challenges Completed: 12 / 12';document.getElementById('fc-percentage').textContent=`Achievement: ${percent}%`;document.getElementById('fc-level').textContent='Levels Completed: 3 / 3';document.getElementById('fc-status').textContent='✅ All Cyber Missions Completed!';document.getElementById('fc-status').style.color='#22c55e';document.getElementById('fc-message').textContent=message;document.getElementById('fc-result-title').textContent='🏆 Cyber Mission Accomplished!';document.getElementById('fc-cert-name').textContent=fcStudentName;document.getElementById('fc-cert-score').textContent=`Score: ${fcScore}/${fcMaxScore} (${percent}%)`;document.getElementById('fc-cert-level').textContent=badgeName;document.getElementById('fc-cert-date').textContent=new Date().toLocaleDateString();document.getElementById('fc-certificate').style.display='block';playSound('complete');}
+
+function fcLoadScript(src, testFn){
+ return new Promise((resolve,reject)=>{
+  if(testFn()) return resolve();
+  const existing=[...document.scripts].find(x=>x.src===src);
+  const script=existing||document.createElement('script');
+  let done=false;
+  const finish=(ok)=>{if(done)return;done=true;clearTimeout(timer);ok?resolve():reject(new Error('Could not load PDF library'));};
+  const timer=setTimeout(()=>finish(false),12000);
+  script.onload=()=>testFn()?finish(true):finish(false);
+  script.onerror=()=>finish(false);
+  if(!existing){script.src=src;document.head.appendChild(script);}
+ });
+}
+function fcNativePrintCert(){
+ const certificate=document.getElementById('fc-certificate');
+ if(!certificate) return;
+ certificate.style.display='block';
+ document.body.classList.add('fc-printing');
+ window.print();
+ setTimeout(()=>document.body.classList.remove('fc-printing'), 1200);
+}
+async function fcPrintCertificate(button){
+ const certificate=document.getElementById('fc-certificate');
+ if(!certificate){
+  alert('Please finish the challenge first so your certificate can be created.');
+  return;
+ }
+ if(!fcStudentName){
+  fcStudentName = (document.getElementById('fc-student-name')?.value || '').trim() || 'Student';
+  if(document.getElementById('fc-cert-name') && !document.getElementById('fc-cert-name').textContent.trim()){
+   document.getElementById('fc-cert-name').textContent = fcStudentName;
+  }
+ }
+ certificate.style.display='block';
+ if(button){button.disabled=true;button.textContent='Preparing your certificate…';}
+ try{
+  await fcLoadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>typeof window.html2canvas==='function');
+  await fcLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>!!(window.jspdf&&window.jspdf.jsPDF));
+  const canvas=await window.html2canvas(certificate,{scale:2,backgroundColor:'#fffdf4',useCORS:true,logging:false,allowTaint:false});
+  const imgData=canvas.toDataURL('image/jpeg',0.95);
+  const PDF=window.jspdf.jsPDF;
+  const pdf=new PDF({orientation:'landscape',unit:'mm',format:'a4'});
+  const pageW=pdf.internal.pageSize.getWidth(), pageH=pdf.internal.pageSize.getHeight();
+  const margin=8, maxW=pageW-margin*2, maxH=pageH-margin*2;
+  const ratio=Math.min(maxW/canvas.width,maxH/canvas.height);
+  const w=canvas.width*ratio, h=canvas.height*ratio;
+  pdf.addImage(imgData,'JPEG',(pageW-w)/2,(pageH-h)/2,w,h,undefined,'FAST');
+  const safeName=(fcStudentName||'Student').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'')||'Student';
+  const fileName='Cyber_Threats_Certificate_'+safeName+'.pdf';
+  const pdfBlob=pdf.output('blob');
+  const pdfUrl=URL.createObjectURL(pdfBlob);
+  let downloadLink=document.getElementById('fc-pdf-download-link');
+  if(!downloadLink){
+   downloadLink=document.createElement('a');
+   downloadLink.id='fc-pdf-download-link';
+   downloadLink.className='action-btn';
+   downloadLink.style.display='inline-block';
+   downloadLink.style.margin='10px 6px';
+   downloadLink.style.background='#15803d';
+   downloadLink.style.color='#ffffff';
+   downloadLink.style.textDecoration='none';
+   downloadLink.style.padding='10px 18px';
+   downloadLink.style.borderRadius='10px';
+   downloadLink.style.fontWeight='700';
+   const controls=button && button.parentElement ? button.parentElement : certificate;
+   controls.appendChild(downloadLink);
+  }
+  downloadLink.href=pdfUrl;
+  downloadLink.download=fileName;
+  downloadLink.textContent='⬇ Download Certificate PDF';
+  downloadLink.style.display='inline-block';
+  try { downloadLink.click(); } catch(e) {}
+  if(button){button.textContent='📄 Download Certificate PDF / Print';}
+ }catch(err){
+  console.warn('PDF library fallback to print:', err);
+  fcNativePrintCert();
+ }finally{
+  if(button){button.disabled=false;button.textContent='📄 Download Certificate PDF / Print';}
+ }
+}
+function fcFinishPrinting(){document.body.classList.remove('fc-printing');}
+window.addEventListener('afterprint',fcFinishPrinting);
+function fcRestart(){
+ fcLevelIndex=0;fcQuestionIndex=0;fcScore=0;fcCorrect=0;fcLocked=false;fcStudentName='';fcAttempts=0;fcUnlocked=1;fcSelectedDrag=null;
+ document.getElementById('fc-student-name').value='';document.getElementById('fc-name-error').textContent='';
+ ['fc-welcome-screen','fc-levels-screen','fc-level-complete','fc-play-area','fc-result'].forEach(id=>document.getElementById(id).style.display='none');
+ document.getElementById('fc-name-screen').style.display='block';document.getElementById('fc-certificate').style.display='none';
+}
+
+const mmScriptText = {
+  threats: "Ransomware locks files for ransom. Spear phishing targets specific people. Zero-Day exploits unpatched flaws. APT stays hidden in a network over time.",
+  attacks: "Man-in-the-Middle intercepts communication. DDoS floods a service with traffic. Credential stuffing tries leaked logins on other sites.",
+  defense: "MFA adds extra login steps. Software patching fixes bugs. Encrypted backups protect files. EDR monitors suspicious activity."
+};
+function mmChime(notes) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    if (ctx.state === 'suspended') ctx.resume();
+    (notes || [587.33, 783.99]).forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      const t0 = ctx.currentTime + i * 0.11;
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.14, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18);
+      osc.start(t0);
+      osc.stop(t0 + 0.19);
+    });
+  } catch (e) {}
+}
+function mmPlayVoice(key, btn) {
+  mmChime([523.25, 659.25, 783.99]);
+  const cap = document.getElementById('mm-cap-' + key);
+  const text = mmScriptText[key] || '';
+  if (cap) {
+    cap.textContent = '🎧 Audio Script: ' + text;
+    cap.classList.add('show');
+  }
+  try {
+    if ('speechSynthesis' in window) {
+      const synth = window.speechSynthesis;
+      const wasPlaying = btn.classList.contains('is-playing');
+      synth.cancel();
+      document.querySelectorAll('.mm-audio-btn').forEach(b => {
+        b.classList.remove('is-playing');
+        b.textContent = '🔊 Play Slide Audio';
+      });
+      if (wasPlaying) return;
+      const msg = new SpeechSynthesisUtterance(text);
+      msg.lang = 'en-US';
+      btn.classList.add('is-playing');
+      btn.textContent = '⏹ Stop Audio';
+      msg.onend = () => {
+        btn.classList.remove('is-playing');
+        btn.textContent = '🔊 Play Slide Audio';
+      };
+      msg.onerror = () => {
+        btn.classList.remove('is-playing');
+        btn.textContent = '🔊 Play Slide Audio';
+      };
+      synth.speak(msg);
+    }
+  } catch (e) {}
+}
+const mmThreatMap = {
+  ransom: { txt: '<b>Example:</b> Files get locked with a ransom message asking for payment.', pct: 90, col: '#ef4444' },
+  phishing: { txt: '<b>Example:</b> A tailored message uses personal details to trick a specific person.', pct: 78, col: '#f59e0b' },
+  zeroday: { txt: '<b>Example:</b> A flaw is attacked before a security patch is released.', pct: 95, col: '#dc2626' },
+  apt: { txt: '<b>Example:</b> Quiet, ongoing access inside a system without being noticed.', pct: 85, col: '#7c3aed' }
+};
+function mmPickThreat(key, btn) {
+  mmChime([600, 750]);
+  const wrap = btn.closest('.mm-widget');
+  wrap.querySelectorAll('.mm-tab').forEach(t => t.classList.remove('is-active'));
+  btn.classList.add('is-active');
+  const item = mmThreatMap[key];
+  document.getElementById('mm-threat-box').innerHTML = `<div>${item.txt}</div><div class="mm-meter"><div class="mm-meter-fill" style="width:${item.pct}%;background:${item.col}"></div></div>`;
+}
+const mmAttackMap = {
+  mitm: { txt: '<b>How it happens:</b> An attacker intercepts messages between two sides on a connection.', pct: 80, col: '#f97316' },
+  ddos: { txt: '<b>How it happens:</b> High traffic floods a website or service so users cannot reach it.', pct: 86, col: '#e11d48' },
+  cred: { txt: '<b>How it happens:</b> Leaked usernames and passwords are tested automatically on accounts.', pct: 75, col: '#d97706' }
+};
+function mmPickAttack(key, btn) {
+  mmChime([620, 780]);
+  const wrap = btn.closest('.mm-widget');
+  wrap.querySelectorAll('.mm-tab').forEach(t => t.classList.remove('is-active'));
+  btn.classList.add('is-active');
+  const item = mmAttackMap[key];
+  document.getElementById('mm-attack-box').innerHTML = `<div>${item.txt}</div><div class="mm-meter"><div class="mm-meter-fill" style="width:${item.pct}%;background:${item.col}"></div></div>`;
+}
+let mmDefPct = 0;
+function mmToggleCheck(btn, val) {
+  const on = btn.classList.toggle('is-on');
+  const ico = btn.querySelector('.mm-box-ico');
+  if (on) {
+    if (ico) ico.textContent = '☑';
+    mmDefPct = Math.min(100, mmDefPct + val);
+    mmChime([523.25, 659.25]);
+  } else {
+    if (ico) ico.textContent = '☐';
+    mmDefPct = Math.max(0, mmDefPct - val);
+    mmChime([440]);
+  }
+  document.getElementById('mm-def-text').textContent = 'Defense Readiness: ' + mmDefPct + '%';
+  const bar = document.getElementById('mm-def-bar');
+  bar.style.width = mmDefPct + '%';
+  bar.style.backgroundColor = mmDefPct >= 75 ? '#15803d' : (mmDefPct >= 50 ? '#0284c7' : '#eab308');
+}
+
+</script>
+</body>
+</html>
